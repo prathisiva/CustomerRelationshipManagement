@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Customer List</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+
+        body {
+            background: #f4f6f9;
+        }
+
+        .page-title {
+            font-weight: bold;
+            color: #0d6efd;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+        }
+
+        .table th {
+            background: #212529 !important;
+            color: white;
+        }
+
+        .badge {
+            font-size: 13px;
+            padding: 6px 10px;
+        }
+
+        .btn {
+            border-radius: 8px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h3 class="page-title">Customer Management</h3>
+
+        <a href="/customer-form" class="btn btn-success">
+            + Add Customer
+        </a>
+
+    </div>
+
+    <!-- SEARCH SECTION -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="get" action="/customers"
+                  class="row g-2 align-items-center">
+
+                <!-- Name Search -->
+                <div class="col-md-4">
+                    <input type="text"
+                           name="keyword"
+                           class="form-control"
+                           placeholder="Search by name..."
+                           th:value="${keyword}">
+                </div>
+
+                <!-- Education -->
+                <div class="col-md-3">
+                    <select name="educationId" class="form-select">
+                        <option value="">All Education</option>
+
+                        <option th:each="e : ${educationList}"
+                                th:value="${e.id}"
+                                th:text="${e.name}"
+                                th:selected="${e.id == educationId}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- Designation -->
+                <div class="col-md-3">
+                    <select name="designationId" class="form-select">
+                        <option value="">All Designation</option>
+
+                        <option th:each="d : ${designationList}"
+                                th:value="${d.id}"
+                                th:text="${d.name}"
+                                th:selected="${d.id == designationId}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- Buttons -->
+                <div class="col-md-2 d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Search
+                    </button>
+
+                    <a href="/customers" class="btn btn-secondary w-100">
+                        Reset
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card shadow-sm">
+
+        <div class="card-body p-0">
+
+            <table class="table table-hover table-striped mb-0">
+
+                <thead>
+                <tr>
+                    <th>View</th>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Education</th>
+                    <th>Designation</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="c : ${customers}">
+                    <td><a th:href="@{'/customer/profile/' + ${c.id}}"
+                           class="btn btn-sm btn-primary">
+                        View</a></td>
+                    <td>
+                        <img th:if="${c.imageName != null}"
+                             th:src="@{'/uploads/' + ${c.imageName}}"
+                             width="50" height="50"
+                             style="border-radius:50%">
+                    </td>
+                    <td th:text="${c.customerName}"></td>
+                    <td th:text="${c.customerEmail}"></td>
+                    <td th:text="${c.customerPhone}"></td>
+
+                    <td>
+                        <span class="badge bg-info text-dark"
+                              th:text="${c.customerEducation.name}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="badge bg-warning text-dark"
+                              th:text="${c.customerDesignation.name}">
+                        </span>
+                    </td>
+
+                    <td class="text-center">
+
+                        <a th:href="@{'/editCustomer/' + ${c.id}}"
+                           class="btn btn-sm btn-success">
+                            Edit
+                        </a>
+
+                        <a th:href="@{'/deleteCustomer/' + ${c.id}}"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Are you sure?')">
+                            Delete
+                        </a>
+
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- PAGINATION -->
+    <nav class="mt-4">
+
+        <ul class="pagination justify-content-center">
+
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+
+                <a class="page-link"
+                   th:href="@{/customers(page=${i},
+                                        keyword=${keyword},
+                                        educationId=${educationId},
+                                        designationId=${designationId})}"
+                   th:text="${i + 1}">
+                </a>
+
+            </li>
+
+        </ul>
+
+    </nav>
+
+</div>
+
+</body>
+</html>

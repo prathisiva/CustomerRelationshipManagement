@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Customer Form</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+        }
+
+        .container {
+            width: 500px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #6c63ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5548e0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2 style="text-align:center;">Customer Form</h2>
+
+    <!-- IMPORTANT: th:object ADDED -->
+    <form method="post"
+          action="/saveCustomer"
+          th:object="${customer}"
+          enctype="multipart/form-data">
+
+        <!-- NAME -->
+        <label>Name</label>
+        <input type="text" th:field="*{customerName}" required />
+
+        <!-- DOB -->
+        <label>Date of Birth</label>
+        <input type="date" th:field="*{customerDob}" required />
+
+        <!-- PHONE -->
+        <label>Phone</label>
+        <input type="text" th:field="*{customerPhone}" required />
+
+        <!-- EMAIL -->
+        <label>Email</label>
+        <input type="email" th:field="*{customerEmail}" required />
+
+        <!-- ADDRESS -->
+        <label>Address</label>
+        <textarea th:field="*{customerAddress}" required></textarea>
+
+        <!-- EDUCATION (FIXED) -->
+        <label>Education</label>
+        <select th:field="*{customerEducation.id}">
+            <option value="">-- Select Education --</option>
+            <option th:each="e : ${educationList}"
+                    th:value="${e.id}"
+                    th:text="${e.name}">
+            </option>
+        </select>
+
+        <!-- DESIGNATION (FIXED) -->
+        <label>Designation</label>
+        <select th:field="*{customerDesignation.id}">
+            <option value="">-- Select Designation --</option>
+            <option th:each="d : ${designationList}"
+                    th:value="${d.id}"
+                    th:text="${d.name}">
+            </option>
+        </select>
+
+        <!-- IMAGE UPLOAD -->
+        <label>Customer Image</label>
+        <input type="file" name="imageFile" />
+
+        <button type="submit">Save Customer</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>
